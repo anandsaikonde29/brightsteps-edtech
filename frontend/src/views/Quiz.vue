@@ -113,12 +113,13 @@ export default {
     const startedAt = ref(null)
     
     const sortedQuestions = computed(() => {
-      if (!quiz.value) return []
-      return [...quiz.value.questions].sort((a, b) => a.order - b.order)
+      if (!quiz.value?.questions) return []
+      return [...quiz.value.questions].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
     })
     
     const sortedOptions = (options) => {
-      return [...options].sort((a, b) => a.order - b.order)
+      if (!options) return []
+      return [...options].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
     }
     
     const loadQuiz = async () => {

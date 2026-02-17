@@ -14,12 +14,13 @@ export const useAuthStore = defineStore('auth', () => {
       token.value = response.data.access_token
       user.value = response.data.user
       localStorage.setItem('token', token.value)
+      localStorage.setItem('user', JSON.stringify(response.data.user))
       api.setAuthToken(token.value)
       return { success: true }
     } catch (error) {
       return { 
         success: false, 
-        error: error.response?.data?.error || 'Login failed' 
+        error: error?.response?.data?.error || error?.message || 'Login failed. Try: teacher1/student1 + password123' 
       }
     }
   }
@@ -46,8 +47,8 @@ export const useAuthStore = defineStore('auth', () => {
       user.value = response.data.user
       return { success: true }
     } catch (error) {
-      logout()
-      return { success: false }
+      if (token.value) user.value = JSON.parse(localStorage.getItem('user') || 'null')
+      return { success: !!user.value }
     }
   }
 
@@ -55,6 +56,8 @@ export const useAuthStore = defineStore('auth', () => {
     token.value = null
     user.value = null
     localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    localStorage.removeItem('demo_user')
     api.setAuthToken(null)
   }
 
